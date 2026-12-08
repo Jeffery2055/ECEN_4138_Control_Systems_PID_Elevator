@@ -4,7 +4,7 @@
 
 This project is a small elevator controlled by an Arduino microcontroller. It uses PID (Proportional Integral Derivative) control to move a small elevator between different floor positions. An ultrasonic sensor is used to keep a constant measurement of the elevator's position which the Arduino uses to calculate that error from the desired position and adjust the motor speed as needed. The goal of this project was to modify and retest an existing project from Spring of 2026
 
-<img width="250" alt="Elevator_Complete" src="https://github.com/user-attachments/assets/5b07ed7e-ed50-40ff-8884-2a18916ef578" />
+![Complete PID Elevator design](PID_images/IMG_0603.heic)
 
 _Figure 1: Image of fully assembled elevator_
 
