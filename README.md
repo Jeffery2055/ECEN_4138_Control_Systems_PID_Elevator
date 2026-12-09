@@ -18,7 +18,7 @@ The Arduino connects to a motor shield that controls both the speed and directio
 
 <img width="250" alt="Circuit_Schematic" src="https://github.com/user-attachments/assets/e72b4f9b-c4c1-4157-ac3e-3e9ecb43ef92" />
 
-_Figure 2: Circuit schematic. Note: Arduino Motor Shield sits on top of Arduino to make pin connections. This figure was taken from the original project: https://github.com/TallesSantosCUBoulder/ECEN4638_Spring26_FinalProject_PID_Elevator_
+_Figure 2: Circuit schematic. Note: Arduino Motor Shield sits on top of Arduino to make pin connections. This figure was taken from the original project [2]_
 
 ## Hardware
 
@@ -59,54 +59,57 @@ The elevator successfully moves between the two floors smoothly. The ultrasonic 
 
 ![Image of the 3 different objects used to change the weight](PID_images/IMG_0603.jpg)
 
-_Figure 3: Image of the 3 different objects used to change the weight of the elevator. From left to right weight 1 (blue cylinder), weight 2 (magnetic 20 sided shape), weight 3 (adds an addition magnetic 20 sided piece to weight 2)_
+_Figure 3: Image of the 3 different objects used to change the weight of the elevator. From left to right weight 1 (blue cylinder), weight 2 (magnetic 20 sided shape), weight 3 (adds an additional magnetic 20 sided piece to weight 2)_
 
 The MATLAB plots show a pretty consistent issue with the motor at each of the different weights in that the motor is either running full power or is off without a smooth transition between the 2 floors. However the Elevator was able to move all of the different weights with only slight undershoot occurring in the heaviest variation of the elevator.
 
-To start the system is run using the best values in the previous iteration of this project (https://github.com/TallesSantosCUBoulder/ECEN4638_Spring26_FinalProject_PID_Elevator) this is to test the reliability of the optimal empty PID values against that of the weighted ones. These PID values are called "Test 1" inside of `PID_Elevator.ino`. For this test Kp = 15, Ki = 5, and Kd = 7.5, in this configuration the elevator is able to at least complete 2 full cycles in 200 steps, this is a decrease from the final result of the last project, however this is too be expected due to the increase in weight.
+To start the system is run using the best values in the previous iteration of this project [2], this is to test the reliability of the optimal empty PID values against that of the weighted ones. These PID values are called "Test 1" inside of `PID_Elevator.ino`. For this test Kp = 15, Ki = 5, and Kd = 7.5, in this configuration the elevator is able to at least complete 2 full cycles in 200 steps, this is a decrease from the final result of the last project, however this is too be expected due to the increase in weight. However when running with the heaviest configuration the elevator begins to undershoot the top floor and overshoot the bottom floor.
 
-![Test 1 weight 1](PID_images/Control Systems Final Test 1 Weight 1.png)
-When Kp=1, Ki=1 and Kd=1, the elevator completes its cycles but is much slower, only managing about 2.5 full cycles in 300 steps. The most notable difference is the PWM gradually ramping up from around 90 to 220 over each descent, showing the integral term slowly building rather than saturating immediately. However, the gains are too low overall, leaving the integral term to do most of the work and causing the output to keep climbing even near the target, making clean stops difficult. The MATLAB response for this tuning is shown in Figure 12.
+![Test 1 weight 1](PID_images/ControlSystems_Final_Test_1_Weight_1.png)
 
-<img width="500" alt="PID_1 0_1 0_1 0" src="https://github.com/user-attachments/assets/6bb9b1aa-fcfd-4412-aea5-69c5465c0ed9" />
+_Figure 4: Image of MATLAB PID response for weight 1 (Kp = 15, Ki = 5, Kd = 7.5)_
 
-_Figure 12: Image of MATLAB PID response (Kp=1, Ki=1, Kd=1)_
+![Test 1 weight 2](PID_images/ControlSystems_Final_Test_1_Weight_2.png)
 
-When Kp=1, Ki=5 and Kd=10 the elevator completes about 4 cycles in 400 steps but shows the most unstable behavior of all four tunings, as seen in Figure 13. The PWM graph rapidly oscillates between 70 and 255 on nearly every time step, a clear sign that Kd=10 is far too high and is overreacting to sensor noise from the ultrasonic sensor. The position graph reflects this with a visibly jagged, wobbly descent instead of a clean linear drop, and while the elevator still reaches both floors, the motor is being stressed unnecessarily throughout.
+_Figure 5: Image of MATLAB PID response for weight 2 (Kp = 15, Ki = 5, Kd = 7.5)_
 
-<img width="500" alt="PID_1 0_5 0_10 0" src="https://github.com/user-attachments/assets/e0ba15ed-1fd3-43d2-b786-371adedf28f4" />
+![Test 1 weight 2](PID_images/ControlSystems_Final_Test_1_Weight_3.png)
 
-_Figure 13: Image of MATLAB PID response (Kp=1, Ki=5, Kd=10)_
+_Figure 6: Image of MATLAB PID response for weight 3 (Kp = 15, Ki = 5, Kd = 7.5)_
 
-When Kp=1, Ki=10 and Kd=5, the elevator completes about 3 full cycles in just 200 steps, making it one of the fastest responses of the four tested, as shown in Figure 14. The output oscillates in a choppy pattern between 150 and 255 rather than the extreme rapid spiking of the previous tuning, making it comparatively more stable. The position descent is relatively smooth but shows some wobble near the bottom of each cycle. Swapping Ki and Kd compared to the previous tuning produces noticeably less erratic behavior, though the low Kp still prevents a clean, immediate response.
+To attempt at fixing the undershooting and overshooting issues at the heaviest configuration the integral value was increased to try and keep the steady state error minimized, the derivative values was also adjusted try and reduce any unnecessary overshoot, the proportional control was kept the same as Test 1. The gains for this "Test 2" are: Kp = 15, Ki = 10, Kd = 5. These values allowed the system to return to the 3 cycles in 200 steps that was achieved in the previous project, but did not remedy the issue of overshoot and undershoot.
 
-<img width="500" alt="PID_1 0_10 0_5 0" src="https://github.com/user-attachments/assets/8923a07e-9fc0-4c71-ae24-f1b98d4cd4c3" />
+![Test 2 weight 1](PID_images/ControlSystems_Final_Test_2_Weight_1.png)
 
-_Figure 14: Image of MATLAB PID response (Kp=1, Ki=10, Kd=5)_
+_Figure 7: Image of MATLAB PID response for weight 1 (Kp = 15, Ki = 10, Kd = 5)_
 
-When Kp=15, Ki=5 and Kd=7.5 the elevator completes about 3 full cycles in just 200 steps. In this case it successfully travels between both floors repeatedly but behaves more like an on/off controller than a true PID system, as shown in Figure 15. The motor runs at full power (PWM=255) for almost the entire journey, only briefly dipping in speed right before reaching the target floor. The high proportional gain combined with large distance errors simply overwhelms the output limits. The elevator stops at the correct floors each cycle, but there is no smooth deceleration; it runs full speed and cuts off abruptly.
+![Test 2 weight 2](PID_images/ControlSystems_Final_Test_2_Weight_2.png)
 
-<img width="500" alt="PID_15 0_5 0_7 5" src="https://github.com/user-attachments/assets/632b3842-33ff-487e-8d79-88f8e6f36d65" />
+_Figure 8: Image of MATLAB PID response for weight 2 (Kp = 15, Ki = 10, Kd = 5)_
 
-_Figure 15: Image of MATLAB PID response (Kp=15, Ki=5, Kd=7.5)_
+![Test 2 weight 2](PID_images/ControlSystems_Final_Test_2_Weight_3.png)
+
+_Figure 9: Image of MATLAB PID response for weight 3 (Kp = 15, Ki = 10, Kd = 5)_
+
+The last test conducted was once again to remove the error at the heaviest configuration, this time the proportional control was adjusted to try and provide an overall adjustment to the system and improve performance in all areas. Then the derivative control was readjusted higher to try dampen the system if the overshoot was caused by oscillation. For this "Test 3" the gain values were Kp = 20, Ki = 10, Kd = 10.
+
+![Test 3 weight 1](PID_images/ControlSystems_Final_Test_3_Weight_1.png)
+
+_Figure 10: Image of MATLAB PID response for weight 1 (Kp = 20, Ki = 10, Kd = 10)_
+
+![Test 3 weight 2](PID_images/ControlSystems_Final_Test_3_Weight_2.png)
+
+_Figure 11: Image of MATLAB PID response for weight 2 (Kp = 20, Ki = 10, Kd = 10)_
+
+![Test 3 weight 2](PID_images/ControlSystems_Final_Test_3_Weight_3.png)
+
+_Figure 12: Image of MATLAB PID response for weight 3 (Kp = 20, Ki = 10, Kd = 10)_
+
+After all test were conducted, none of the proposed PID values were enough to fix the issue, However when looking at the PWM signal that is being produced by the Arduino it shows that the motor is running at full power almost the entire time. In order to fix this a better motor is needed for the system to be able to handle these weights so a TETRIX MAX TorqueNADO motor was installed. Which is able to run at 12V which is over double the original DC motor form the previous project was capable of handling. This motor has a similar enough connection point for the existing spoke wheel provided from the last project to be used, however before the project could return to its unloaded working state the spoke wheel gave way and the motor is unable to turn the wheel in a way that won't introduce error. For future implementation an improved spoke wheel based on the STL files in the previous project [2] is needed in order for the system to return to its previously working condition.
 
 ## Conclusion
 
-This project successfully demonstrated how a PID controller can be used to accurately control the position of a physical system like an elevator. The combination of an ultrasonic sensor for feedback and a DC motor for actuation gave the Arduino everything it needed to make real-time adjustments and consistently reach the correct floors. The MATLAB data monitoring script was useful for understanding what the controller was doing and helped the user make informed decisions about how to tune the gains. Overall, the project is a good example of how PID control, sensors, and real-time monitoring can be combined into a complete closed-loop control system.
-
-## Equations
-
-```math
-controller(t) = u(t) = K_p e(t) + K_i\int e(t)\,\mathrm{d}t + K_d\frac{\mathrm{d}e(t)}{\mathrm{d}t}
-```
-
-<p align="right"><em>Equation 1: PID Control Law (Time Domain)</em></p>
-
-```math
-Controller(s) = U(s) = K_p + \frac{K_i}{s} + K_ds
-```
-
-<p align="right"><em>Equation 2: PID Control Law (Laplace Domain)</em></p>
+This project successfully demonstrated how a PID controller can be changed due to the presence of addition weight. The combination of an ultrasonic sensor for feedback and a DC motor for actuation gave the Arduino everything it needed to make real-time adjustments and successfully reach the desired floors with weights 1 and 2, and has slight errors appear when presented with weight 3. The MATLAB data monitoring script was useful for understanding what the controller was doing and helped the user make informed decisions about how to tune the gains. Overall, the project is a good example of how PID control can be influenced by changes to the system and like weight.
 
 ## References
 
@@ -116,6 +119,12 @@ Controller(s) = U(s) = K_p + \frac{K_i}{s} + K_ds
 <td>
 T. Santos, <i>PingPongLevitator</i>, GitHub repository.<br>
 Available: https://github.com/TallesSantosCUBoulder/PingPongLevitator
+<tr>
+<td valign="top">[2]</td>
+<td>
+Joshua Thomas <i>PIDElevator</i>, Github repository.<br>
+Available: https://github.com/TallesSantosCUBoulder/ECEN4638_Spring26_FinalProject_PID_Elevator
 </td>
 </tr>
 </table>
+
